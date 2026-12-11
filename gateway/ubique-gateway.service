@@ -1,0 +1,43 @@
+[Unit]
+Description=Ubique gateway: Pomerium v0.34.1 OAuth front for the Ubique hub /mcp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+WatchdogSec=30s
+# The Pomerium v0.34.1 binary, installed root-owned (gateway/INSTALL.md).
+ExecStart=/opt/ubique-gateway/pomerium-v0.34.1/pomerium --config %d/config.yaml
+
+# Secrets stay root-owned in /etc/ubique-gateway (0600); systemd copies them into
+# /run/credentials/ubique-gateway.service/ for this unit only.
+LoadCredential=config.yaml:/etc/ubique-gateway/config.yaml
+LoadCredential=shared_secret:/etc/ubique-gateway/shared_secret
+LoadCredential=cookie_secret:/etc/ubique-gateway/cookie_secret
+LoadCredential=signing_key:/etc/ubique-gateway/signing_key
+LoadCredential=idp_client_secret:/etc/ubique-gateway/idp_client_secret
+
+DynamicUser=yes
+StateDirectory=ubique-gateway
+StateDirectoryMode=0700
+Environment=XDG_DATA_HOME=%S/ubique-gateway
+UMask=0077
+
+# DynamicUser already implies ProtectSystem=strict, PrivateTmp, NoNewPrivileges,
+# RemoveIPC and RestrictSUIDSGID. Envoy is unpacked into the private /tmp.
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+MemoryMax=1G
+LimitNOFILE=65536
+
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

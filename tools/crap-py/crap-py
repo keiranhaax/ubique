@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# CRAP scores for the Ubique hub. Runs crap_py.py in the hub's uv environment (coverage and radon are
+# hub dev dependencies) without changing the working directory, so relative paths work.
+# Usage: tools/crap-py/crap-py [--no-run DATA_FILE] [--all] [--threshold N] [paths ...] [-- pytest args]
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec uv run --quiet --project "$here/../../hub" python "$here/crap_py.py" "$@"

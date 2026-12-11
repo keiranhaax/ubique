@@ -1,0 +1,92 @@
+# ubique-gateway: Pomerium v0.34.1 configuration (template).
+#
+# Installed as /etc/ubique-gateway/config.yaml (root:root 0600) and handed to the
+# service through LoadCredential, because it carries the hub secret inline
+# (Pomerium has no file option for set_request_headers). Three markers are
+# filled at install time (the client ID, the allowed email and the hub secret,
+# each in capitals between double underscores); nothing else changes.
+#
+# Run this as its own Pomerium instance, with its own secrets and state, and not
+# beside other routes: Pomerium access tokens are not bound to a route, and
+# stopping the instance is then the kill switch for exactly this endpoint.
+#
+# Every listener binds 127.0.0.1: a wildcard bind would be reachable from
+# outside the host. Pomerium's gRPC default is a wildcard port, hence the
+# explicit grpc_address.
+
+address: 127.0.0.1:3480
+grpc_address: 127.0.0.1:3481
+health_check_addr: 127.0.0.1:28081
+# Unset, the databroker Raft transport listens on all interfaces at a random
+# port even on a single, unclustered node.
+databroker_raft_bind_address: 127.0.0.1:3482
+insecure_server: true # Caddy terminates TLS for ubique.example.com
+grpc_insecure: true
+xff_num_trusted_hops: 1 # Caddy is the only hop
+
+# Self-hosted login on the same host (all-in-one mode adds /oauth2/callback,
+# /.pomerium/sign_in and /.pomerium/callback/ for this host).
+authenticate_service_url: https://ubique.example.com
+
+# Identity provider: a GitHub OAuth App of its own, callback
+# https://ubique.example.com/oauth2/callback.
+idp_provider: github
+idp_client_id: __IDP_CLIENT_ID__
+idp_client_secret_file: /run/credentials/ubique-gateway.service/idp_client_secret
+
+shared_secret_file: /run/credentials/ubique-gateway.service/shared_secret
+cookie_secret_file: /run/credentials/ubique-gateway.service/cookie_secret
+signing_key_file: /run/credentials/ubique-gateway.service/signing_key
+
+# Sessions and MCP client records survive restarts, so Claude's refresh
+# tokens keep working after `systemctl restart ubique-gateway`.
+databroker_storage_type: file
+databroker_storage_connection_string: file:///var/lib/ubique-gateway/databroker
+
+# Claude identifies itself with a Client ID Metadata Document on claude.ai.
+# DCR stays off (runtime flag mcp_dynamic_client_registration defaults to false).
+mcp_allowed_client_id_domains:
+  - claude.ai
+
+runtime_flags:
+  product_analytics: false # official v0.34 builds report to PostHog otherwise
+  routes_portal: false
+
+# No `query` field: OAuth codes and state travel in query strings.
+access_log_fields:
+  - request-id
+  - ip
+  - method
+  - path
+  - response-code
+  - response-code-details
+  - duration
+  - size
+# Tool name per call, never mcp-tool-parameters (they hold commands and file contents).
+authorize_log_fields:
+  - request-id
+  - email
+  - method
+  - path
+  - mcp-method
+  - mcp-tool
+
+routes:
+  - name: Ubique
+    from: https://ubique.example.com
+    path: /mcp
+    to: http://127.0.0.1:3490 # ubique-hub
+    mcp:
+      server:
+        max_request_bytes: 10485760 # the hub's own limit (server.MAX_REQUEST_BYTES); the default is 4 KiB
+    # The hub answers only requests that carry this header. Pomerium overwrites
+    # whatever the client sent under the same name.
+    set_request_headers:
+      X-Ubique-Hub-Secret: "__HUB_SECRET__" # quoted: a hex string must stay a string
+    # One person. No tool deny list: Ubique serves the full Desktop Commander-style
+    # tool surface.
+    policy:
+      allow:
+        and:
+          - email:
+              is: __ALLOWED_EMAIL__

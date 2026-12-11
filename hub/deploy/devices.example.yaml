@@ -1,0 +1,35 @@
+# /etc/ubique-hub/devices.yaml (example). Example machines; enable a device by adding its token
+# file and its LoadCredential line in ubique-hub.service (INSTALL.md, "Adding a device"), then taking
+# the leading "# " off its lines here. An entry whose token file is missing stops the hub at start.
+# A laptop (mac2) shows offline whenever it sleeps or its lid is shut; that is expected, not a fault.
+#
+#   id          required; the deviceId Claude passes (letters, digits, '.', '_', '-')
+#   name        optional, defaults to the id
+#   os          optional, defaults to "unknown"; list_devices shows what the agent reports once online
+#               (Go's names: "linux", "darwin"), and the same word here keeps the offline row alike
+#   address     required; the device's tailnet IP
+#   port        optional, defaults to 47331
+#   credential  required; file name of the device's bearer token in the credentials directory.
+#               The file must exist, be mode 0600 (no group or other access) and hold the agent's
+#               token: at least 32 visible ASCII characters.
+devices:
+  - id: vps
+    name: hub-host
+    os: linux
+    address: 100.64.0.1
+    credential: vps.token
+  # - id: mac1
+  #   name: example-mac1
+  #   os: darwin
+  #   address: 100.64.0.2
+  #   credential: mac1.token
+  # - id: mac2
+  #   name: example-mac2
+  #   os: darwin
+  #   address: 100.64.0.3
+  #   credential: mac2.token
+  # - id: linux1
+  #   name: example-linux
+  #   os: linux
+  #   address: 100.64.0.4
+  #   credential: linux1.token

@@ -1,0 +1,14 @@
+# systemd --user unit for the Ubique agent (Linux).
+# Install: cp to ~/.config/systemd/user/, then: systemctl --user daemon-reload &&
+# systemctl --user enable --now ubique-agent. Needs: loginctl enable-linger <user>.
+[Unit]
+Description=ubique-agent (Ubique MCP device agent)
+After=network-online.target
+
+[Service]
+ExecStart=%h/.local/bin/ubique-agent serve --config %h/.config/ubique-agent/config.json
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,5 @@
+{
+  "allowedDirectories": [],
+  "blockedCommands": ["mkfs", "format", "fdisk", "diskpart", "dd", "shutdown", "reboot", "halt", "poweroff"],
+  "protectedPaths": ["~/.config/ubique-agent"]
+}

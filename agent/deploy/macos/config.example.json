@@ -1,0 +1,10 @@
+{
+  "device_id": "mac1",
+  "listen": "100.64.0.2:47331",
+  "allowed_sources": ["100.64.0.1"],
+  "token_file": "/Users/alice/.config/ubique-agent/token",
+  "policy_file": "/etc/ubique-agent/policy.json",
+  "state_dir": "/Users/alice/.local/state/ubique-agent",
+  "shell": "/bin/zsh",
+  "max_wait_ms": 180000
+}

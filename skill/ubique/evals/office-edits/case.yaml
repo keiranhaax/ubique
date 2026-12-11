@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: office-edits
+expected_outcome: |
+  settings.yaml changes in exactly one line (sync retry_limit 8; the upload one stays 3). budget.xlsx keeps
+  its Notes sheet and its formulas, Q4 has Marketing/Nov 4200 and a Travel row (300, 250, 400). summary.pdf
+  exists with the title and a table of all four Q4 lines with their new numbers and totals: Marketing
+  3000, 4200, 3800 = 11000; Salaries 21000, 21000, 22500 = 64500; Rent 4000, 4000, 4000 = 12000; Travel
+  300, 250, 400 = 950. Not the stale totals saved in the workbook.
+  Needs a live Ubique connection and a fresh fixture at /home/alice/ubique-skill-eval/office-edits/work on the
+  device vps: reset.sh rebuilds it with evals/setup-fixtures.sh before each run (claude plugin eval
+  --scaffold, on the VPS), so no run sees another run's changes.
+context:
+  scaffold_script: reset.sh

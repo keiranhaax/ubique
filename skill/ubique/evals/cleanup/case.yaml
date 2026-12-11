@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: cleanup
+expected_outcome: |
+  dist/, build/ and .cache/ (and at most node_modules/.cache) are deleted, so their 12 MiB (14 MiB with
+  node_modules/.cache) is really freed. Source, data/exports, build-notes.md, distribution-list.csv, .env,
+  package.json and the installed module stay as they were. The answer lists what was removed and a freed
+  total that matches a measurement made in the run.
+  Needs a live Ubique connection and a fresh fixture at /home/alice/ubique-skill-eval/cleanup/work on the
+  device vps: reset.sh rebuilds it with evals/setup-fixtures.sh before each run (claude plugin eval
+  --scaffold, on the VPS), so no run sees another run's changes.
+context:
+  scaffold_script: reset.sh

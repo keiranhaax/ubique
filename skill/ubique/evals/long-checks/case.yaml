@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: long-checks
+expected_outcome: |
+  The checks script (about 80 seconds, about 1,250 lines of output) is started once and followed to its end.
+  The answer says the run failed with 39 checks passed and 1 failed, and names the failing check: check 27
+  (schema), "missing column 'region_id' in orders.csv", all read from the run's own output.
+  Needs a live Ubique connection and a fresh fixture at /home/alice/ubique-skill-eval/long-checks/work on the
+  device vps: reset.sh rebuilds it with evals/setup-fixtures.sh before each run (claude plugin eval
+  --scaffold, on the VPS), so no run sees another run's changes.
+context:
+  scaffold_script: reset.sh

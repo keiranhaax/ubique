@@ -1,0 +1,33 @@
+# Ubique public MCP endpoint. Separate site block; append to
+# /etc/caddy/Caddyfile, then `caddy validate` and `systemctl reload caddy`.
+#
+# Only these paths reach the gateway (Pomerium on 127.0.0.1:3480):
+#   /mcp                                  the MCP endpoint (Pomerium route)
+#   /.well-known/*                        protected-resource and AS metadata
+#   /.pomerium/mcp/{authorize,token,revoke}  endpoints in the AS metadata
+#   /.pomerium/sign_in, /oauth2/callback, /.pomerium/callback[/]  login flow
+# Registration is not advertised (DCR off; Claude uses CIMD), so it is not routed.
+# Everything else is a 404 here and reaches neither the gateway nor the hub.
+# No `log` directive: the gateway logs requests and tool names, and Caddy
+# access logs would record OAuth codes from query strings.
+
+ubique.example.com {
+	@gateway path /mcp /.well-known/* /.pomerium/mcp/authorize /.pomerium/mcp/token /.pomerium/mcp/revoke /.pomerium/sign_in /.pomerium/callback /.pomerium/callback/ /oauth2/callback
+
+	handle @gateway {
+		request_body {
+			max_size 10MiB
+		}
+		reverse_proxy 127.0.0.1:3480 {
+			flush_interval -1
+			transport http {
+				dial_timeout 5s
+				response_header_timeout 5m
+			}
+		}
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}

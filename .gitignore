@@ -1,0 +1,29 @@
+# build output
+agent/bin/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.coverage.*
+
+# local state and configuration (never commit tokens, secrets or real device lists)
+*.db
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.token
+hub_secret
+.env
+.env.*
+/config.json
+/config.yaml
+/devices.yaml
+/hub.toml
+/policy.json
+
+# editors and agents
+.claude/
+.DS_Store

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  LaunchAgent for the Ubique agent on macOS. install.sh copies this file to
+  ~/Library/LaunchAgents/dev.ubique.agent.plist and replaces __HOME__ with the user's home.
+
+  The agent does not start as a program of its own. launchd starts /usr/bin/osascript, and a short
+  JavaScript for Automation (JXA) script calls libc system() to exec the agent. Reason: macOS Local
+  Network Privacy blocks LAN connections from a launchd-started binary that is not an Apple platform
+  binary (a process session that runs ssh, curl or git against a LAN host would fail with EHOSTUNREACH).
+  With osascript as the responsible process, its child is exempt. This is the pattern Hermes uses for
+  its gateway (hermes_cli/gateway_launchd.py, launchd_program_arguments). JXA calling system() waits in
+  the kernel, where AppleScript's "do shell script" would poll WindowServer for the job's whole life.
+
+  The shell string runs: exec the binary "$HOME/.local/bin/ubique-agent" with the arguments "serve", the
+  config option and "$HOME/.config/ubique-agent/config.json", appending stdout and stderr to
+  "$HOME/Library/Logs/ubique-agent/agent.log". exec keeps the agent in the job's process group, so launchctl bootout delivers SIGTERM to it. $HOME is
+  always double-quoted, so a home directory with spaces works. The agent's log goes to agent.log inside
+  the shell string, because system() would otherwise inherit osascript's launchd.log handles.
+
+  The JXA ends with the agent's exit code: system() returns a wait status, so the script turns it back
+  into an exit code (exit code N is (status >> 8) & 255, a signal S is 128 + S, and -1 is 1). KeepAlive
+  with SuccessfulExit=false then restarts a crash or a failed start, 30 seconds apart at least, and
+  leaves a clean exit (0, the agent's answer to SIGTERM) alone. A "shutdown" from the hub does not exit
+  the agent: it writes the disabled flag and keeps running, and a restart finds the flag and refuses
+  every request, so launchd never loops over it.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>dev.ubique.agent</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/osascript</string>
+        <string>-l</string>
+        <string>JavaScript</string>
+        <string>-e</string>
+        <string>ObjC.import("stdlib"); const status=$.system('exec "$HOME/.local/bin/ubique-agent" serve --config "$HOME/.config/ubique-agent/config.json" &gt;&gt; "$HOME/Library/Logs/ubique-agent/agent.log" 2&gt;&amp;1'); const signal=status &amp; 127; $.exit(status === -1 ? 1 : signal === 0 ? (status &gt;&gt; 8) &amp; 255 : 128 + signal);</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>__HOME__</string>
+    </dict>
+
+    <key>LimitLoadToSessionType</key>
+    <array>
+        <string>Aqua</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/ubique-agent/launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/ubique-agent/launchd.log</string>
+</dict>
+</plist>

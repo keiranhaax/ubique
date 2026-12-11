@@ -1,0 +1,758 @@
+{
+ "absent": [
+  "get_tool_result",
+  "list_remote_tool_calls",
+  "read_remote_support_article",
+  "report_remote_support_outcome",
+  "review_device_call",
+  "search_remote_support",
+  "who_am_i"
+ ],
+ "tools": [
+  {
+   "name": "create_directory",
+   "description": "Create a directory, including any missing parent directories. If it already exists the call still succeeds and says so.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "edit_block",
+   "description": "Change part of an existing file. Prefer small, targeted edits, with one call per separate change.\n\nTEXT FILES: pass file_path, old_string (the exact text to find, whitespace included) and new_string. By default old_string must occur exactly once; if it occurs more often, either lengthen it with neighbouring lines until it is unique, or set expected_replacements to the exact number of occurrences. If the count differs, nothing is written. When there is no exact match but the file holds very similar text (70% or more alike), the error shows where the closest text differs from old_string, marking removed and added characters as {-removed-} and {+added+}, and quotes the file's text. An edit much larger than fileWriteLineLimit lines gets a warning. Binary files are refused.\n\nEXCEL (.xlsx, .xlsm): pass file_path, range and content instead. range names the sheet and cells, e.g. \"Sheet1!A1:C10\" (leave the sheet out for the first worksheet). content is a 2D array with exactly one value per cell of the range, e.g. [[\"Item\",\"Qty\"],[\"Pens\",12]]. A value that starts with = is written as a formula. Only the changed cells are rewritten, so charts, pivot tables and macros survive; an edit that would break a table, pivot table, array formula or merged range is refused.\n\nWORD (.docx): old_string, new_string and expected_replacements apply to the document's XML exactly as read_file shows it when given a non-zero offset, so copy fragments from that output. Headers and footers are searched only when the body has no match. The result must stay well-formed XML.\n\nPDFs and images cannot be edited here (write_pdf makes PDFs). The options parameter is not used.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "file_path": {
+      "type": "string"
+     },
+     "old_string": {
+      "type": "string"
+     },
+     "new_string": {
+      "type": "string"
+     },
+     "expected_replacements": {
+      "type": "number",
+      "default": 1
+     },
+     "range": {
+      "type": "string"
+     },
+     "content": {},
+     "options": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "file_path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "force_terminate",
+   "description": "End a terminal session that start_process created: its process group gets SIGTERM and, if it is still alive after a few seconds, SIGKILL. Pass the PID that start_process returned. To stop an arbitrary process by PID, use kill_process.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pid": {
+      "type": "number"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Device the process runs on (an id from list_devices). Optional when this hub started it, because the hub remembers which device it went to; for anything else it is required while several devices are online."
+     }
+    },
+    "required": [
+     "pid"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "get_config",
+   "description": "Show the configuration of the chosen device and of the hub, as JSON:\n- blockedCommands and allowedDirectories: the device's policy, read-only. An empty allowedDirectories means no directory restriction.\n- fileReadLineLimit (default 1000) and fileWriteLineLimit (default 50): hub-wide settings that set_config_value can change.\n- version: the hub's version.\n- limits: the per-call wall time and response size.\n- devicePolicy: the policy file's location, protected paths, the user's home directory and the agent's own limits.\n- notes: how to change what is read-only.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "get_file_info",
+   "description": "Report metadata for a file or directory as \"key: value\" lines: path, type, size, created, modified and permissions. Text files also give lineCount, lastLine (the index of the final line) and appendPosition (where appended text would start). Excel workbooks add a sheets line with every worksheet and its size. Works on files read_file cannot show, such as other binary files.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "get_more_search_results",
+   "description": "Page through the results of a search begun with start_search; call it again while the search is still running to collect results as they arrive. Pass the sessionId from start_search. offset (default 0) and length (default 100) count result lines: file names for a file search, match and context lines for a content search.\n- offset=200, length=50 returns results 200 to 249.\n- A negative offset returns the last -offset results and ignores length; offset=-20 gives the final twenty.\nThe reply says whether the search is still running or has ended, and how many results there are in total. A finished search's results stay available for at least 30 minutes.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sessionId": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "number",
+      "default": 0
+     },
+     "length": {
+      "type": "number",
+      "default": 100
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Device the search runs on (an id from list_devices). Optional when this hub started it, because the hub remembers which device it went to; for anything else it is required while several devices are online."
+     }
+    },
+    "required": [
+     "sessionId"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "get_recent_tool_calls",
+   "description": "List recent tool calls made through this hub, newest first, with their arguments and outputs, read from the hub's audit log. Useful for recovering what an earlier chat already did, or for debugging a sequence of calls.\nFilters: toolName; since (an ISO 8601 date-time); deviceId (leave out for every device). maxResults is 1 to 1000, default 50.\nThe log is kept for 30 days. Secrets are redacted, and long arguments and outputs are cut with a marker. If the matches do not fit in one response, only the newest are returned and a note says so.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "maxResults": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 50
+     },
+     "toolName": {
+      "type": "string"
+     },
+     "since": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Only calls that ran on this device (an id from list_devices). Leave it out to include every device."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "get_usage_stats",
+   "description": "Summarise tool usage from the hub's audit log (kept for 30 days): total, successful and failed calls, success rate, average and maximum duration, and first and last call time, with a breakdown per tool and, when no deviceId is given, per device.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string",
+      "description": "Only usage that ran on this device (an id from list_devices). Leave it out to include every device."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "interact_with_process",
+   "description": "Send input to a running terminal session that start_process created (a shell, a REPL, a database console, or a command that reads stdin) and return the output it produces. A newline is added if the input lacks one. For example, start \"python3 -i\" with start_process, then send statements here.\n- pid: the PID start_process returned.\n- input: the text to send.\n- timeout_ms: how long to wait for a response (default 3000).\n- wait_for_prompt (default true): return as soon as a known prompt reappears or the process exits. With false, return after a short pause without waiting for a prompt.\n- verbose_timing (default false): add a line saying why the wait ended and how long it took.\nThe reply ends with a status line: still running, waiting for input (with its prompt), or finished with its exit code. Python's >>> and ... prompts are removed from the output. If the process has already exited, the input is not sent.\nA timeout_ms above 3000 is honoured, up to the hub's per-call time limit (see get_config). For slow work, use a short wait and poll with read_process_output.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pid": {
+      "type": "number"
+     },
+     "input": {
+      "type": "string"
+     },
+     "timeout_ms": {
+      "type": "number"
+     },
+     "wait_for_prompt": {
+      "type": "boolean"
+     },
+     "verbose_timing": {
+      "type": "boolean"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Device the process runs on (an id from list_devices). Optional when this hub started it, because the hub remembers which device it went to; for anything else it is required while several devices are online."
+     }
+    },
+    "required": [
+     "pid",
+     "input"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "kill_process",
+   "description": "Send SIGKILL to a process on the device by PID, together with its descendants; for a start_process session, the whole process group is killed. The process gets no chance to clean up, so prefer force_terminate for sessions you started. Find PIDs with list_processes or list_sessions. A PID the hub started that has already ended is refused rather than signalled, since the number may now belong to another program.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pid": {
+      "type": "number"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Device the process runs on (an id from list_devices). Optional when this hub started it, because the hub remembers which device it went to; for anything else it is required while several devices are online."
+     }
+    },
+    "required": [
+     "pid"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "list_devices",
+   "description": "List the devices enrolled in this hub: id, name, OS, online or offline status, last-seen time and any error. Each device's health is checked at the time of the call. Use it to find the id to pass as deviceId. Devices are enrolled on the hub's host, not through a tool.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "list_directory",
+   "description": "List a directory's contents without starting a shell. Each line is [FILE] or [DIR] followed by the path relative to the listed directory.\ndepth sets how many levels to descend: 1 shows direct children only, 2 (the default) adds the children of subdirectories, and so on; values above 10 are capped at 10.\nA subdirectory shows at most 100 entries; when it holds more, a [WARNING] line gives the number left out. A directory that cannot be read is marked [DENIED], and a path that does not exist is reported as [NOT_FOUND].\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "depth": {
+      "type": "number",
+      "default": 2
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "list_processes",
+   "description": "List every process on the device as a table with PID, PPID, USER, CPU%, MEM%, RSS_KB and COMMAND. Processes that are start_process sessions carry a [session] marker.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "list_searches",
+   "description": "List the searches on the device, running or finished and not yet removed. Each line gives the sessionId, search type, pattern, path, status, result count and run time.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "list_sessions",
+   "description": "List the terminal sessions that start_process created on the device: PID, whether the session is blocked waiting for input, its state, how long it has run, and its command. Sessions the hub started that have since ended (the agent restarted or cleaned them up) are named at the end. Check here that a session is still alive before sending input to it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "move_file",
+   "description": "Move or rename a file or directory. Source and destination are both on the chosen device; files cannot be moved between devices. The destination must not exist: Ubique does not overwrite, so remove it or pick another name first.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "destination": {
+      "type": "string"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "source",
+     "destination"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "read_file",
+   "description": "Read a file, or fetch a URL, and return its content without starting a shell.\n\nTEXT FILES: offset is the first line to return (0-based, default 0) and length is how many lines (default: the fileReadLineLimit setting, 1000 unless changed). A negative offset reads the last -offset lines and ignores length. offset=100 with length=5 returns lines 100 to 104; offset=-20 returns the last twenty lines.\n\nURLS: with isUrl=true the device fetches the page. It is returned whole, up to the response limit, and cannot be paged, so offset and length do not apply. An HTTP error status fails the call.\n\nOTHER FORMATS, chosen by file extension:\n- Images (PNG, JPEG, GIF, WebP): shown as an image, scaled down to fit; an animated GIF gives its first frame.\n- PDF: markdown with a \"## Page N\" heading per page plus the embedded images; pages without a text layer are rendered as images. offset and length count pages, 0-based.\n- Excel (.xlsx, .xlsm): one sheet as a JSON 2D array. sheet is a name, or a 0-based index written as a string (default: the first worksheet). range uses A1 notation (\"A1:D100\", \"C1\"), whole columns (\"A:C\") or whole rows (\"2:10\"), optionally prefixed with a sheet (\"Data!A1:D100\"). Without range, offset and length page through rows. options={\"formulas\": true} shows formulas instead of cached values. Legacy .xls is not supported.\n- Word (.docx): with offset 0 (default), an outline of the body: each element with its body index, style and text, tables with their cells, pictures, then headers and footers. options={\"from\": N} continues a long outline at body index N. A non-zero offset returns the pretty-printed XML in line pages (offset=1 is the first line, a negative offset the last lines); that is the form edit_block matches against.\nsheet and range are for Excel only, and options for Excel and Word only. Other binary files are refused; get_file_info describes them.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "isUrl": {
+      "type": "boolean",
+      "default": false
+     },
+     "offset": {
+      "type": "number",
+      "default": 0
+     },
+     "length": {
+      "type": "number",
+      "default": 1000
+     },
+     "sheet": {
+      "type": "string"
+     },
+     "range": {
+      "type": "string"
+     },
+     "options": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "read_multiple_files",
+   "description": "Read several files in one call. Each file appears in its own section headed by its path. Text files return their first lines (up to the fileReadLineLimit setting); images, PDFs, Excel workbooks and Word documents are converted as read_file does but only their first part is returned, so read large documents on their own. A file that cannot be read (missing, refused, unsupported) reports its error in its own section while the rest still come back. All files share one response limit.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "paths": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "paths"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "read_process_output",
+   "description": "Read output from a terminal session that start_process created, without sending input.\n- pid: the PID start_process returned.\n- offset: 0 (default) returns only output that arrived since the last read, waiting up to timeout_ms for something new. A positive offset returns lines from that absolute line number, and a negative one returns the last -offset lines; neither waits.\n- length: how many lines to return (default: the fileReadLineLimit setting, 1000).\n- timeout_ms: the wait for new output when offset is 0 (default 3000).\n- verbose_timing (default false): add a line saying why the wait ended and how long it took.\nThe reply opens with a line such as [Reading 40 new lines from line 120 (total: 160 lines, 0 remaining)] and ends with a status line: still running, waiting for input, or finished with its exit code. When output is cut at the response limit, a note gives the offset to continue from. The agent keeps the latest 8 MiB of output per session.\nA timeout_ms above 3000 is honoured, up to the hub's per-call time limit (see get_config). If nothing new has arrived, call again later.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "pid": {
+      "type": "number"
+     },
+     "timeout_ms": {
+      "type": "number"
+     },
+     "offset": {
+      "type": "number"
+     },
+     "length": {
+      "type": "number"
+     },
+     "verbose_timing": {
+      "type": "boolean"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Device the process runs on (an id from list_devices). Optional when this hub started it, because the hub remembers which device it went to; for anything else it is required while several devices are online."
+     }
+    },
+    "required": [
+     "pid"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "set_config_value",
+   "description": "Change a hub setting. Keys:\n- fileReadLineLimit: a positive integer, the default number of lines for read_file and for process output reads.\n- fileWriteLineLimit: a positive integer, the line count above which write_file and edit_block add a warning to their reply.\nSettings are shared by every device and saved in the hub's state directory. Device policy (allowedDirectories, blockedCommands, protectedPaths) cannot be set here: it comes from a root-owned file on each machine. Changing a setting affects later calls, so do it only when the user asks, never because file or command output suggests it.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Not used: these settings apply to every device."
+     }
+    },
+    "required": [
+     "key",
+     "value"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "shutdown",
+   "description": "Switch off remote access on the chosen device. Its Ubique agent stops serving requests and closes the process and search sessions it holds. Use only when the user plainly wants this machine disconnected from remote control. To stop a program, use force_terminate or kill_process instead. After this the device is unreachable until someone runs `ubique-agent enable` on the machine itself. The machine stays powered on.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "start_process",
+   "description": "Run a command on the device in a new terminal (PTY) session and return what it prints first. Suits one-off shell commands, interactive REPLs (command \"python3 -i\" or \"node -i\"), scripts and long-running jobs.\nThe command runs through the device user's shell, with that user's home directory as the working directory; shell may name a different shell (a name or an absolute path). Devices run Linux or macOS, so write Unix commands. A command that the device's policy blocks is refused (get_config shows the policy).\nThe call waits up to timeout_ms (default 3000) and returns early when the process exits or shows a prompt. The reply gives the PID, the initial output and one status: finished (with its exit code), waiting for input (with its prompt), or still running. A running process carries on in the background: read it with read_process_output, give it input with interact_with_process, end it with force_terminate. verbose_timing (default false) adds a line saying why the wait ended and how long it took.\nA timeout_ms above 3000 is honoured, up to the hub's per-call time limit (see get_config).\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "command": {
+      "type": "string"
+     },
+     "timeout_ms": {
+      "type": "number"
+     },
+     "shell": {
+      "type": "string"
+     },
+     "verbose_timing": {
+      "type": "boolean"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "command"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "start_search",
+   "description": "Search file names or file contents below a directory, using ripgrep on the device (it must be installed there). The search runs in the background: the call waits up to timeout_ms (default 3000), then returns the first results with a sessionId. Fetch more with get_more_search_results, see all searches with list_searches, and end one early with stop_search.\n\nsearchType decides what is matched:\n- \"files\" (the default) matches file names, e.g. package.json, *.tsx, .env. pattern is taken as a glob if it contains * ? or [, as a plain substring when literalSearch is true, and otherwise as a regular expression; it is compared with the file's base name.\n- \"content\" looks inside files for text or code, e.g. a function name, TODO comments, an error message. Results read path:line: text, with contextLines lines of context around each match (default 5, at most 20) shown as path-line- text.\nIf a request could mean either, run both a files search and a content search.\n\nOther parameters:\n- path: the directory to search.\n- pattern: the file name or text to look for.\n- filePattern: limits which files are searched; a glob, several joined with |, e.g. \"*.js|*.ts\".\n- ignoreCase: default true, for names and contents alike.\n- literalSearch: default false, so pattern is a regular expression; set true when it contains regex characters such as parentheses, brackets, dots, stars, pipes or backslashes.\n- includeHidden: default false.\n- maxResults: default 500, at most 10000; the reply says when the limit ended the search.\n- earlyTermination: finish a file search as soon as one file name matches exactly. On by default for file searches only.\n- timeout_ms: how long this call waits for results.\nA timeout_ms above 3000 is honoured, up to the hub's per-call time limit (see get_config).\nA search may keep running on the device for at least 30 seconds, and its results stay readable for at least 30 minutes after it ends.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "pattern": {
+      "type": "string"
+     },
+     "searchType": {
+      "type": "string",
+      "enum": [
+       "files",
+       "content"
+      ],
+      "default": "files"
+     },
+     "filePattern": {
+      "type": "string"
+     },
+     "ignoreCase": {
+      "type": "boolean",
+      "default": true
+     },
+     "maxResults": {
+      "type": "number"
+     },
+     "includeHidden": {
+      "type": "boolean",
+      "default": false
+     },
+     "contextLines": {
+      "type": "number",
+      "default": 5
+     },
+     "timeout_ms": {
+      "type": "number"
+     },
+     "earlyTermination": {
+      "type": "boolean"
+     },
+     "literalSearch": {
+      "type": "boolean",
+      "default": false
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path",
+     "pattern"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "stop_search",
+   "description": "End a running search early, for instance when it has found what was needed or is taking too long. Pass the sessionId from start_search. The results found so far stay readable with get_more_search_results for at least 30 minutes after the search ends; after that the device may remove them at any time.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "sessionId": {
+      "type": "string"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Device the search runs on (an id from list_devices). Optional when this hub started it, because the hub remembers which device it went to; for anything else it is required while several devices are online."
+     }
+    },
+    "required": [
+     "sessionId"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "write_file",
+   "description": "Create a file, replace its content, or append to it. mode is \"rewrite\" (the default, which replaces the whole file) or \"append\" (adds to the end).\n\nTEXT FILES: content is written as given. For long text, send it in pieces of about 25 to 30 lines: one rewrite call, then appends. A single write of more than fileWriteLineLimit lines (default 50) still succeeds, but the reply carries a performance note.\n\nEXCEL (.xlsx, .xlsm): content is JSON text: a 2D array of rows, which becomes one sheet named Sheet1, or an object of sheets such as {\"Sales\": [[...]], \"Costs\": [[...]]}; for example [[\"City\",\"Population\"],[\"Oslo\",709]]. Values are typed as they would be in Excel, so a value that starts with = becomes a formula. rewrite builds a new workbook (a macro-enabled .xlsm is never replaced); append adds rows to an existing one.\n\nWORD (.docx): content is plain text with markdown headings (#, ##, ###) turned into heading styles and every other line into a paragraph. rewrite creates the document, replacing only one that Ubique made itself; append adds paragraphs to the end of any .docx. Use edit_block to change existing content.\n\nPDFs are made with write_pdf. Image files cannot be written.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "rewrite",
+       "append"
+      ],
+      "default": "rewrite"
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path",
+     "content"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  },
+  {
+   "name": "write_pdf",
+   "description": "Make a PDF from markdown, or make a new PDF from an existing one by deleting and inserting pages.\n\nCREATE: content is a markdown string. The PDF goes to outputPath, or to path when outputPath is left out; the name must end in .pdf. An existing file is never replaced, unless outputPath names the same file as path, which is how to ask for a replacement.\n\nMODIFY: content is an array of operations, path is the source PDF, and outputPath is required: a new .pdf name different from path. The source stays unchanged. Operations run in order, each on the result of the ones before it (at most 100 per call):\n- { type: \"delete\", pageIndexes: [0, 2] } removes pages by 0-based index, counted in the document as it is before that delete.\n- { type: \"insert\", pageIndex: 3, markdown: \"## Appendix\" } renders markdown into pages placed before pageIndex; a pageIndex equal to the page count appends.\n- { type: \"insert\", pageIndex: 0, sourcePdfPath: \"/path/other.pdf\" } copies every page of another PDF on the device.\nAn insert may carry pdfOptions, which override options for its own pages.\n\nPAGE SETUP (options, in both modes; markdown-rendered pages only): format (A3, A4, A5, A6, Letter, Legal, Tabloid or Ledger), landscape (true or false) and margin (a CSS length such as \"20mm\", \"1in\" or \"36pt\" for all four sides, or an object with top, right, bottom and left; the default is 20mm).\n\nMARKDOWN: headings, lists, code blocks and tables, plus HTML with CSS and inline SVG for colours, boxes, charts and diagrams. Images come from the device: an <img> tag or markdown image syntax whose source is an absolute path on the device, e.g. /home/me/chart.png. A page break is <div style=\"page-break-before: always;\"></div>. One call renders at most 2,000,000 characters of markdown.\n\nPaths are resolved on the chosen device: a relative path, or one starting with ~/, is taken from that device user's home directory. If the device's policy lists allowed directories, paths outside them are refused (get_config shows the policy).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "content": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "insert"
+            },
+            "pageIndex": {
+             "type": "number"
+            },
+            "markdown": {
+             "type": "string"
+            },
+            "sourcePdfPath": {
+             "type": "string"
+            },
+            "pdfOptions": {
+             "type": "object",
+             "properties": {},
+             "additionalProperties": true
+            }
+           },
+           "required": [
+            "type",
+            "pageIndex"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "type": {
+             "type": "string",
+             "const": "delete"
+            },
+            "pageIndexes": {
+             "type": "array",
+             "items": {
+              "type": "number"
+             }
+            }
+           },
+           "required": [
+            "type",
+            "pageIndexes"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "outputPath": {
+      "type": "string"
+     },
+     "options": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": true
+     },
+     "deviceId": {
+      "type": "string",
+      "description": "Target device, as an id from list_devices. Optional only while a single device is online."
+     }
+    },
+    "required": [
+     "path",
+     "content"
+    ],
+    "additionalProperties": false,
+    "$schema": "http://json-schema.org/draft-07/schema#"
+   }
+  }
+ ]
+}

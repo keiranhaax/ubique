@@ -1,0 +1,53 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /fi /fl] >> >>
+endobj
+2 0 obj
+<< /Length 604 >>
+stream
+BT /F1 16 Tf 72 720 Td (Handwritten PDF fixture) Tj ET
+BT /F1 11 Tf 72 690 Td [(Words)-280(spaced)-280(by)-280(kerning,)-280(not)-280(by)-280(spaces.)] TJ ET
+BT /F1 11 Tf 72 672 Td (The \200nal \201oor plan uses the \200 and \201 ligature glyphs.) Tj ET
+BT /F1 11 Tf 72 654 Td (This line ends with a hyphen-) Tj ET
+BT /F1 11 Tf 72 640 Td (ated word that continues on the next line.) Tj ET
+BT /F1 11 Tf 72 600 Td (Name) Tj 120 0 Td (Age) Tj 80 0 Td (City) Tj ET
+BT /F1 11 Tf 72 584 Td (Alice) Tj 120 0 Td (31) Tj 80 0 Td (Paris) Tj ET
+BT /F1 11 Tf 72 568 Td (Bob) Tj 120 0 Td (42) Tj 80 0 Td (Oslo) Tj ET
+
+endstream
+endobj
+3 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 2 0 R >>
+endobj
+4 0 obj
+<< /Length 80 >>
+stream
+BT /F1 11 Tf 72 720 Td (Second page: the end of the handwritten fixture.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 6 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+7 0 obj
+<< /Type /Catalog /Pages 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000175 00000 n 
+0000000830 00000 n 
+0000000956 00000 n 
+0000001086 00000 n 
+0000001212 00000 n 
+0000001275 00000 n 
+trailer
+<< /Size 8 /Root 7 0 R >>
+startxref
+1324
+%%EOF

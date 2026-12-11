@@ -1,0 +1,10 @@
+{
+  "device_id": "vps",
+  "listen": "100.64.0.1:47331",
+  "allowed_sources": ["100.64.0.1"],
+  "token_file": "/home/alice/.config/ubique-agent/token",
+  "policy_file": "/etc/ubique-agent/policy.json",
+  "state_dir": "/home/alice/.local/state/ubique-agent",
+  "shell": "/bin/bash",
+  "max_wait_ms": 180000
+}

@@ -1,0 +1,43 @@
+[project]
+name = "ubique-hub"
+version = "0.1.0"
+description = "Ubique hub: one MCP endpoint that routes Desktop Commander-style tools to ubique-agent devices"
+readme = "README.md"
+authors = [{ name = "keiranhaax" }]
+requires-python = ">=3.12, <3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "lxml>=6.2.1",
+    "markdown>=3.11.4",
+    "mcp>=2.3.0",
+    "openpyxl>=3.1.5",
+    "pillow>=13.0.0",
+    "pypdf>=7.2.0",
+    "pypdfium2>=5.15.2",
+    "pyyaml>=6.0.4",
+    "tinyhtml5>=2.1.0",
+    "weasyprint>=70.0",
+]
+
+[project.scripts]
+ubique-hub = "ubique_hub.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "pytest>=9.2.0",
+    "radon>=6.0.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["ubique_hub", "scripts"]
+concurrency = ["thread"]

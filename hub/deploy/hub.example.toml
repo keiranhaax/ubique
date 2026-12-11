@@ -1,0 +1,20 @@
+# /etc/ubique-hub/hub.toml (example). Every key is optional; the values shown are the defaults.
+# Unknown keys or wrong types stop the hub at startup with a message naming the key.
+
+host = "127.0.0.1"                       # only ubique-gateway (Pomerium) talks to the hub
+port = 3490
+mcp_path = "/mcp"
+
+secret_header = "X-Ubique-Hub-Secret"    # ubique-gateway sets this header (set_request_headers)
+secret_credential = "hub_secret"         # file name of the secret in credentials_dir: >= 32 visible
+                                         # ASCII characters, root:root 0600
+
+devices_file = "/etc/ubique-hub/devices.yaml"
+# state_dir = "/var/lib/ubique-hub"      # default: $STATE_DIRECTORY (StateDirectory=ubique-hub)
+# credentials_dir = "/run/credentials/ubique-hub.service"   # default: $CREDENTIALS_DIRECTORY
+
+poll_interval_s = 30                     # GET /v1/health on every device this often
+
+wall_time_s = 60                         # per call; at most 240 (Claude's own limit). Raise it (for example to 180) by setting it
+                                         # in hub.toml, and give every agent a max_wait_ms of at least as much
+response_chars = 100000                  # per call, base64 included; at most 150000 (about Claude's limit)

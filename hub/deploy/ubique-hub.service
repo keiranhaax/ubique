@@ -1,0 +1,55 @@
+# /etc/systemd/system/ubique-hub.service (example, not installed)
+#
+# Install, upgrade and add devices with hub/deploy/INSTALL.md (a system change).
+# In short:
+#   - the build user builds a wheel and a locked, hashed requirements file (uv build, uv export --frozen).
+#   - Root creates /opt/ubique-hub/venv with /usr/bin/python3.12 -m venv and installs them with pip
+#     (--require-hashes, then the wheel with --no-deps). Root needs no uv.
+#   - hub.example.toml and devices.example.yaml are copied to /etc/ubique-hub/hub.toml and devices.yaml.
+#   - hub_secret and each device token go in /etc/ubique-hub, root:root 0600.
+#
+# The venv must use /usr/bin/python3.12: ProtectHome=yes hides a uv-managed Python under /home.
+[Unit]
+Description=ubique-hub: Ubique MCP hub (devices, routing, budgets, audit) on 127.0.0.1:3490
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/opt/ubique-hub/venv/bin/ubique-hub --config /etc/ubique-hub/hub.toml
+
+# Secrets stay root-owned in /etc/ubique-hub (0600); systemd copies them into
+# /run/credentials/ubique-hub.service/ for this unit only ($CREDENTIALS_DIRECTORY).
+# One LoadCredential line per device; the name is the device's `credential` in devices.yaml.
+LoadCredential=hub_secret:/etc/ubique-hub/hub_secret
+LoadCredential=vps.token:/etc/ubique-hub/vps.token
+# LoadCredential=mac1.token:/etc/ubique-hub/mac1.token
+# LoadCredential=mac2.token:/etc/ubique-hub/mac2.token
+# LoadCredential=linux1.token:/etc/ubique-hub/linux1.token
+
+DynamicUser=yes
+StateDirectory=ubique-hub
+StateDirectoryMode=0700
+UMask=0077
+
+# DynamicUser already implies ProtectSystem=strict, PrivateTmp, NoNewPrivileges,
+# RemoveIPC and RestrictSUIDSGID.
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+# The limit covers the hub and its document workers (at most two at once, 768 MiB of address space
+# each). A worker marks itself as the first to go when memory runs out (oom_score_adj 1000), and
+# OOMPolicy=continue keeps the hub running when one is killed: systemd's default would stop the unit.
+MemoryMax=1536M
+OOMPolicy=continue
+LimitNOFILE=65536
+
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
