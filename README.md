@@ -15,7 +15,9 @@ claude.ai or Claude Duet
 
 The **agent** runs commands, keeps processes available between calls, and reads, edits or searches files. The **hub** keeps the device list, routes calls and records a redacted audit log. It also handles document conversion, so the enrolled machines don't need their own PDF, Word or Excel libraries. Only the **gateway** faces the internet.
 
-**Access boundary:** a connected account can run a shell with your user's permissions on every online, enrolled machine. The agent policy helps prevent mistakes; it is not a project sandbox. Keep the hub on loopback, allow only the hub to reach each agent, and use a separate token per device. The supplied gateway allows one GitHub email address. Ubique has not had a third-party security audit.
+## Security
+
+A connected account can run a shell with your user's permissions on every online, enrolled machine. The agent policy helps prevent mistakes; it is not a project sandbox. Keep the hub on loopback, allow only the hub to reach each agent, and use a separate token per device. The supplied gateway allows one GitHub email address. Ubique has not had a third-party security audit.
 
 ## Install: get one machine online first
 
@@ -25,7 +27,7 @@ The shortest path through the supplied configs is to use the Linux hub host as y
 
 - **Linux hub host:** systemd, `/usr/bin/python3.12` with venv support, `uv`, Go 1.23+ and ripgrep (`rg`). The [hub guide](hub/deploy/INSTALL.md) uses Ubuntu 24.04. For document conversion, use an **aarch64** hub with Landlock ABI 6 or later and the libraries listed in that guide. On other architectures, file, search and process tools still work without conversion.
 - **Private network:** Tailscale on the hub and each enrolled machine. Allow the hub's tailnet address to reach TCP `47331` on each agent. Do not forward that port from the internet.
-- **Public gateway:** a DNS name pointing directly at the hub host, Caddy, Pomerium v0.34.1 and a GitHub OAuth App. You'll use these in step 3. The GitHub account you allow through the gateway need not be the account you use to sign in to Claude.
+- **Public gateway:** a DNS name pointing directly at the hub host, Caddy, Pomerium v0.34.1 and a GitHub OAuth App. You'll use these in step 3. Claude connects from Anthropic's servers, not from your device, so the host must be reachable from the internet on port 443. The gateway checks the email of the GitHub account that signs in, not your Claude account.
 
 ### 1. Start the first Linux agent
 
@@ -77,9 +79,9 @@ Before opening Claude, run the [public endpoint checks](gateway/INSTALL.md#5-che
 ### 4. Connect claude.ai and Claude Duet
 
 1. On a **personal claude.ai account**, open **Customize → Connectors → + Add → Add custom connector**. On Team or Enterprise, an owner adds it under **Organization settings → Connectors → Add → Custom → Web** instead.
-2. Enter `https://YOUR-HOST/mcp` with your gateway's DNS name and select **Continue**. Use the name `Ubique`, sign-in method **OAuth**, and **Claude's OAuth client (CIMD)**. Select **Add**, then connect with the GitHub account allowed by the gateway. The GitHub app secret stays on the gateway. See [Claude's custom connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+2. Enter `https://YOUR-HOST/mcp` with your gateway's DNS name and select **Continue**. Check the name Claude filled in, and that the sign-in method is **OAuth** with **Claude's OAuth client (CIMD)**. Select **Add**, then connect with the GitHub account allowed by the gateway. The GitHub app secret stays on the gateway. See [Claude's custom connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 3. In a new chat, enable Ubique under **+ → Connectors** if needed. Ask: **“Use Ubique to list my devices. If `vps` is online, run `hostname` on it. Change nothing.”** Seeing `vps` in the list proves the registry is loaded; seeing its actual hostname proves the call reached the agent.
-4. In **[Claude Duet](https://claude.ai/duet)**, use the same Claude account and try the same prompt. [Duet uses the connectors already connected to Claude](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). There is no second Ubique install or connector URL.
+4. In **[Claude Duet](https://claude.ai/duet)**, use the same Claude account and try the same prompt. [Duet uses the connectors already set up in Claude](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), so there is no second Ubique install or connector URL. Duet itself needs a paid plan in a supported country.
 
 ## Add another Mac or Linux machine
 
@@ -97,7 +99,7 @@ Before opening Claude, run the [public endpoint checks](gateway/INSTALL.md#5-che
 | A device is offline | Read its `error` in `list_devices`. For connection refused, check the agent's listener; for a timeout, check sleep, Tailscale connectivity and the rule for port `47331`. |
 | Commands work but PDF or Office conversion fails | Run the hub guide's document sandbox checks. Conversion runs on the hub, not the machine holding the file. |
 
-To cut off Claude's access to **all** machines, stop `ubique-gateway` on the hub host. To pause **one** machine, use Ubique's `shutdown` tool for that device; re-enable it locally with `ubique-agent enable`.
+To cut off Claude's access to **all** machines, run `sudo systemctl disable --now ubique-gateway` on the hub host; the hub and the agents keep running. To pause **one** machine, use Ubique's `shutdown` tool for that device; re-enable it locally with `ubique-agent enable`.
 
 ## Development and license
 
